@@ -4,8 +4,8 @@ namespace Database\Factories;
 
 use App\Models\ShortUrl;
 use App\Models\User;
-use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 class ShortUrlFactory extends Factory
 {

@@ -21,7 +21,7 @@ return new class extends Migration
             $table->text('generated_content');
             $table->boolean('is_favorite')->default(false);
             $table->timestamps();
-            
+
             $table->index('user_id');
             $table->index('is_favorite');
         });

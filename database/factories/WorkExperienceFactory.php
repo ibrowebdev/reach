@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\WorkExperience;
 use App\Models\Resume;
+use App\Models\WorkExperience;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class WorkExperienceFactory extends Factory

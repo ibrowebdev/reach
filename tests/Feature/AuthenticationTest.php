@@ -4,7 +4,11 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\URL;
-use function Pest\Laravel\{actingAs, get, post, delete};
+
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\delete;
+use function Pest\Laravel\get;
+use function Pest\Laravel\post;
 
 beforeEach(function () {
     $this->user = User::factory()->create([
@@ -96,10 +100,10 @@ test('users cannot login with non-existent email', function () {
 // Logout Tests
 test('authenticated users can logout', function () {
     actingAs($this->user);
-    
+
     post('/logout')
         ->assertRedirect('/');
-    
+
     expect(auth()->check())->toBeFalse();
 });
 
@@ -118,7 +122,7 @@ test('password reset link can be requested', function () {
 
 test('password can be reset with valid token', function () {
     $token = Password::createToken($this->user);
-    
+
     post('/reset-password', [
         'token' => $token,
         'email' => $this->user->email,
@@ -131,57 +135,57 @@ test('password can be reset with valid token', function () {
 // Email Verification Tests
 test('email verification notice is shown to unverified users', function () {
     $unverifiedUser = User::factory()->unverified()->create();
-    
+
     actingAs($unverifiedUser);
-    
+
     get('/dashboard')
         ->assertRedirect('/verify-email');
 });
 
 test('email can be verified', function () {
     $unverifiedUser = User::factory()->unverified()->create();
-    
+
     $verificationUrl = URL::temporarySignedRoute(
         'verification.verify',
         now()->addMinutes(60),
         ['id' => $unverifiedUser->id, 'hash' => sha1($unverifiedUser->email)]
     );
-    
+
     actingAs($unverifiedUser);
-    
+
     get($verificationUrl)
         ->assertRedirect('/dashboard');
-    
+
     expect($unverifiedUser->fresh()->hasVerifiedEmail())->toBeTrue();
 });
 
 // Two-Factor Authentication Tests
 test('two factor authentication can be enabled', function () {
     actingAs($this->user);
-    
+
     post('/user/two-factor-authentication')
         ->assertStatus(200);
-    
+
     expect($this->user->fresh()->two_factor_secret)->not->toBeNull();
 });
 
 test('two factor authentication can be disabled', function () {
     actingAs($this->user);
-    
+
     // Enable 2FA first
     post('/user/two-factor-authentication');
-    
+
     // Then disable it
     delete('/user/two-factor-authentication')
         ->assertStatus(200);
-    
+
     expect($this->user->fresh()->two_factor_secret)->toBeNull();
 });
 
 // Session Management
 test('user sessions can be logged out from other devices', function () {
     actingAs($this->user);
-    
+
     delete('/user/other-browser-sessions', [
         'password' => 'password',
     ])
@@ -211,7 +215,7 @@ test('guests cannot access linkedin posts', function () {
 
 test('authenticated users can access dashboard', function () {
     actingAs($this->user);
-    
+
     get('/dashboard')
         ->assertStatus(200);
 });

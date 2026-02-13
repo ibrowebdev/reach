@@ -2,14 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class ShortUrl extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'user_id',
         'original_url',
@@ -46,6 +46,6 @@ class ShortUrl extends Model
      */
     public function getShortUrlAttribute(): string
     {
-        return url('/s/' . $this->slug);
+        return url('/s/'.$this->slug);
     }
 }

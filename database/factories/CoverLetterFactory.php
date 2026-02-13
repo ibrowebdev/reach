@@ -3,8 +3,8 @@
 namespace Database\Factories;
 
 use App\Models\CoverLetter;
-use App\Models\User;
 use App\Models\Resume;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class CoverLetterFactory extends Factory

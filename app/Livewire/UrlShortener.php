@@ -3,20 +3,25 @@
 namespace App\Livewire;
 
 use App\Models\ShortUrl;
-use Livewire\Component;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
-use Illuminate\Support\Str;
+use Livewire\Component;
 
 #[Layout('layouts.app')]
 #[Title('URL Shortener')]
 class UrlShortener extends Component
 {
     public $original_url = '';
+
     public $title = '';
+
     public $custom_slug = '';
+
     public $generated_slug = '';
+
     public $short_url = '';
+
     public $showResult = false;
 
     protected $rules = [

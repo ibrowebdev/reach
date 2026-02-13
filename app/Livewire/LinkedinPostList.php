@@ -3,9 +3,9 @@
 namespace App\Livewire;
 
 use App\Models\LinkedinPost;
-use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
+use Livewire\Component;
 use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
@@ -24,7 +24,7 @@ class LinkedinPostList extends Component
     public function toggleFavorite($id)
     {
         $post = LinkedinPost::where('user_id', auth()->id())->findOrFail($id);
-        $post->update(['is_favorite' => !$post->is_favorite]);
+        $post->update(['is_favorite' => ! $post->is_favorite]);
     }
 
     public function delete($id)
@@ -41,9 +41,9 @@ class LinkedinPostList extends Component
             ->linkedinPosts()
             ->when($this->search, function ($query) {
                 $query->where(function ($q) {
-                    $q->where('title', 'like', '%' . $this->search . '%')
-                      ->orWhere('topic', 'like', '%' . $this->search . '%')
-                      ->orWhere('generated_content', 'like', '%' . $this->search . '%');
+                    $q->where('title', 'like', '%'.$this->search.'%')
+                        ->orWhere('topic', 'like', '%'.$this->search.'%')
+                        ->orWhere('generated_content', 'like', '%'.$this->search.'%');
                 });
             })
             ->latest()

@@ -18,7 +18,7 @@ class ResumeFactory extends Factory
             'full_name' => $this->faker->name,
             'email' => $this->faker->unique()->safeEmail,
             'phone' => $this->faker->phoneNumber,
-            'location' => $this->faker->city . ', ' . $this->faker->stateAbbr,
+            'location' => $this->faker->city.', '.$this->faker->stateAbbr,
             'linkedin' => $this->faker->url,
             'website' => $this->faker->url,
             'github' => $this->faker->url,

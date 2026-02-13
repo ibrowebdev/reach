@@ -58,6 +58,7 @@ class User extends Authenticatable
     public function hasCredits(): bool
     {
         $this->resetCreditsIfNeeded();
+
         return $this->ai_credits > 0 || $this->is_premium;
     }
 
@@ -66,7 +67,7 @@ class User extends Authenticatable
      */
     public function deductCredit(): void
     {
-        if (!$this->is_premium && $this->ai_credits > 0) {
+        if (! $this->is_premium && $this->ai_credits > 0) {
             $this->decrement('ai_credits');
         }
     }
@@ -76,7 +77,7 @@ class User extends Authenticatable
      */
     public function resetCreditsIfNeeded(): void
     {
-        if (!$this->credits_reset_date || now()->greaterThan($this->credits_reset_date)) {
+        if (! $this->credits_reset_date || now()->greaterThan($this->credits_reset_date)) {
             $this->update([
                 'ai_credits' => 3,
                 'credits_reset_date' => now()->addWeek()->startOfDay(),
@@ -90,11 +91,11 @@ class User extends Authenticatable
     public function getCreditsDisplayAttribute(): string
     {
         $this->resetCreditsIfNeeded();
-        
+
         if ($this->is_premium) {
             return '∞';
         }
-        
+
         return (string) $this->ai_credits;
     }
 

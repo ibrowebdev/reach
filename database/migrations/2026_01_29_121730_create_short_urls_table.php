@@ -20,7 +20,7 @@ return new class extends Migration
             $table->integer('clicks')->default(0);
             $table->timestamp('last_clicked_at')->nullable();
             $table->timestamps();
-            
+
             $table->index('slug');
             $table->index('user_id');
         });

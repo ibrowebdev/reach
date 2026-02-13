@@ -2,48 +2,61 @@
 
 namespace App\Livewire;
 
-use App\Models\Resume;
-use App\Models\WorkExperience;
-use App\Models\Education;
-use App\Models\Skill;
 use App\Models\Certification;
-use Livewire\Component;
+use App\Models\Education;
+use App\Models\Resume;
+use App\Models\Skill;
+use App\Models\WorkExperience;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
+use Livewire\Component;
 
 #[Layout('layouts.app')]
 #[Title('Resume Builder')]
 class ResumeBuilder extends Component
 {
     public ?Resume $resume = null;
+
     public $resumeId;
-    
+
     // Personal Information
     public $title = '';
+
     public $full_name = '';
+
     public $email = '';
+
     public $phone = '';
+
     public $location = '';
+
     public $linkedin = '';
+
     public $website = '';
+
     public $github = '';
+
     public $professional_summary = '';
+
     public $template = 'modern';
+
     public $isGenerating = false;
-    
+
     // Work Experience
     public $workExperiences = [];
 
     public function generateSummary()
     {
-        if (!env('GEMINI_API_KEY')) {
+        if (! env('GEMINI_API_KEY')) {
             $this->addError('professional_summary', 'To use AI features, please set GEMINI_API_KEY in your .env file.');
+
             return;
         }
 
         // Check if user has credits
-        if (!auth()->user()->hasCredits()) {
+        if (! auth()->user()->hasCredits()) {
             $this->addError('professional_summary', 'You have no AI credits remaining. Credits reset weekly or upgrade to premium for unlimited access.');
+
             return;
         }
 
@@ -52,23 +65,23 @@ class ResumeBuilder extends Component
         try {
             $response = \Illuminate\Support\Facades\Http::withHeaders([
                 'Content-Type' => 'application/json',
-            ])->post('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' . config('services.gemini.api_key'), [
+            ])->post('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='.config('services.gemini.api_key'), [
                 'contents' => [
                     [
                         'parts' => [
-                            ['text' => "You are an expert resume writer. Write a professional, punchy summary for a resume based on the users job title. Keep it under 200 words. Do not include placeholders.\n\nUser Request: Write a professional summary for a " . ($this->title ?: 'Professional') . "."]
-                        ]
-                    ]
-                ]
+                            ['text' => "You are an expert resume writer. Write a professional, punchy summary for a resume based on the users job title. Keep it under 200 words. Do not include placeholders.\n\nUser Request: Write a professional summary for a ".($this->title ?: 'Professional').'.'],
+                        ],
+                    ],
+                ],
             ]);
 
             if ($response->successful()) {
                 $this->professional_summary = $response->json('candidates.0.content.parts.0.text');
-                
+
                 // Deduct credit after successful generation
                 auth()->user()->deductCredit();
             } else {
-                $this->addError('professional_summary', 'AI Generation failed. Try again later!' . $response->body());
+                $this->addError('professional_summary', 'AI Generation failed. Try again later!'.$response->body());
             }
         } catch (\Exception $e) {
             $this->addError('professional_summary', 'AI Request failed');
@@ -76,6 +89,7 @@ class ResumeBuilder extends Component
 
         $this->isGenerating = false;
     }
+
     public $newWorkExperience = [
         'job_title' => '',
         'company' => '',
@@ -86,9 +100,10 @@ class ResumeBuilder extends Component
         'description' => '',
         'achievements' => [''],
     ];
-    
+
     // Education
     public $educations = [];
+
     public $newEducation = [
         'institution' => '',
         'degree' => '',
@@ -101,17 +116,19 @@ class ResumeBuilder extends Component
         'description' => '',
         'achievements' => [''],
     ];
-    
+
     // Skills
     public $skills = [];
+
     public $newSkill = [
         'name' => '',
         'category' => 'Technical',
         'proficiency' => 'Intermediate',
     ];
-    
+
     // Certifications
     public $certifications = [];
+
     public $newCertification = [
         'name' => '',
         'issuing_organization' => '',
@@ -120,11 +137,15 @@ class ResumeBuilder extends Component
         'credential_id' => '',
         'credential_url' => '',
     ];
-    
+
     public $currentStep = 1;
+
     public $showWorkExperienceForm = false;
+
     public $showEducationForm = false;
+
     public $showSkillForm = false;
+
     public $showCertificationForm = false;
 
     public function mount(?Resume $resume = null)
@@ -135,7 +156,7 @@ class ResumeBuilder extends Component
             }
 
             $this->resume = $resume->load(['workExperiences', 'educations', 'skills', 'certifications']);
-            
+
             $this->resumeId = $this->resume->id;
             $this->title = $this->resume->title;
             $this->full_name = $this->resume->full_name;
@@ -147,7 +168,7 @@ class ResumeBuilder extends Component
             $this->github = $this->resume->github;
             $this->professional_summary = $this->resume->professional_summary;
             $this->template = $this->resume->template ?: 'modern';
-            
+
             $this->workExperiences = $this->resume->workExperiences->toArray();
             $this->educations = $this->resume->educations->toArray();
             $this->skills = $this->resume->skills->toArray();
@@ -199,7 +220,7 @@ class ResumeBuilder extends Component
         $this->validate($rules);
 
         $this->workExperiences[] = $this->newWorkExperience;
-        
+
         $this->resetNewWorkExperience();
         $this->showWorkExperienceForm = false;
     }
@@ -245,7 +266,7 @@ class ResumeBuilder extends Component
         ]);
 
         $this->educations[] = $this->newEducation;
-        
+
         $this->resetNewEducation();
         $this->showEducationForm = false;
     }
@@ -281,7 +302,7 @@ class ResumeBuilder extends Component
         ]);
 
         $this->skills[] = $this->newSkill;
-        
+
         $this->resetNewSkill();
         $this->showSkillForm = false;
     }
@@ -312,7 +333,7 @@ class ResumeBuilder extends Component
         ]);
 
         $this->certifications[] = $this->newCertification;
-        
+
         $this->resetNewCertification();
         $this->showCertificationForm = false;
     }
@@ -431,9 +452,9 @@ class ResumeBuilder extends Component
                 'order' => $index,
             ]);
         }
-//Make the copy to clipboard work, in sha allah
+        // Make the copy to clipboard work, in sha allah
         session()->flash('message', $publish ? 'Resume published successfully!' : 'Resume saved as draft!');
-        
+
         return redirect()->route('resumes.index');
     }
 
